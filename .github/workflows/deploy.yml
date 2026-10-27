@@ -1,0 +1,38 @@
+# Deploys MIRRIN to Cloudflare Workers on every push to main.
+#
+# One-time setup (add these in GitHub → Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  — token with "Edit Cloudflare Workers" template permissions
+#   CLOUDFLARE_ACCOUNT_ID — 325a4e03343ac8e3ab542ee08a397fb4
+#
+# Until the secrets exist, CI runs the build only and skips the deploy step.
+
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Deploy to Cloudflare Workers
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler@4 deploy --name mirrin-site
+        working-directory: .output/server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
