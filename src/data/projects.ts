@@ -1,15 +1,4 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// MIRRIN — All Work gallery data
-//
-// ⚠️  SAMPLE ENTRIES: replace these with your real projects. For each project:
-//     • name      — project / client name
-//     • category  — one of the four gallery categories
-//     • url       — live website link (opens in a new tab)
-//     • image     — full website screenshot (recommend ~1600×1200 or taller)
-//     • video     — optional screen recording (mp4/webm) that plays on hover
-//     • blurb     — one-line description shown on the card
-// ─────────────────────────────────────────────────────────────────────────────
-
+// Live portfolio projects. Add a new entry and its /public/work assets to grow the gallery.
 export const CATEGORIES = ["All", "Motion/3D", "Websites", "Apps", "UI/UX"] as const;
 
 export type Category = Exclude<(typeof CATEGORIES)[number], "All">;
@@ -26,109 +15,28 @@ export interface Project {
   tall?: boolean;
 }
 
-// Shared placeholder artwork for entries that don't have a real screenshot yet.
-const IMG = "https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/render/image/public/assets/assets/2e815afb-cac1-4c01-90e1-cf3810246e35/generations";
+const media = (id: string) => ({ image: `/work/${id}.webp`, video: `/work/${id}.webm` });
 
 export const PROJECTS: Project[] = [
-  {
-    id: "kiln-cold-brew",
-    name: "Kiln Cold Brew",
-    category: "Motion/3D",
-    url: "",
-    image: `${IMG}/063a6d4d-bd14-4ebb-b96b-967b9ff28b26/original.png?width=1280&quality=80`,
-    blurb: "3D product world and launch visuals for a small-batch roaster.",
-  },
-  {
-    id: "nimbus-bank",
-    name: "Nimbus Bank",
-    category: "Apps",
-    url: "",
-    image: `${IMG}/77bc58f4-a83d-439a-81f1-c6f20029fd65/original.png?width=1280&quality=80`,
-    blurb: "Mobile banking app with a soft 3D character system.",
-    tall: true,
-  },
-  {
-    id: "mochi-mochi",
-    name: "Mochi Mochi",
-    category: "Websites",
-    url: "",
-    image: `${IMG}/20b77457-e7e2-43f2-b733-f5b61e648ac7/original.png?width=1280&quality=80`,
-    blurb: "Playful e-commerce experience for a dessert brand.",
-  },
-  {
-    id: "solstice-honey",
-    name: "Solstice Honey",
-    category: "UI/UX",
-    url: "",
-    image: `${IMG}/0e5208c4-0d05-4d9d-b89c-f430e6bf2bd8/original.png?width=1280&quality=80`,
-    blurb: "Brand site and shopping flow for a single-valley honey.",
-    tall: true,
-  },
-  {
-    id: "sample-05",
-    name: "Studio Portfolio",
-    category: "Websites",
-    url: "",
-    image: "",
-    blurb: "Interactive portfolio with WebGL scroll scenes.",
-  },
-  {
-    id: "sample-06",
-    name: "Orbit Dashboard",
-    category: "UI/UX",
-    url: "",
-    image: "",
-    blurb: "Analytics dashboard design system, dark and light.",
-  },
-  {
-    id: "sample-07",
-    name: "Loop Identity",
-    category: "Motion/3D",
-    url: "",
-    image: "",
-    blurb: "Kinetic logo loops and social motion toolkit.",
-    tall: true,
-  },
-  {
-    id: "sample-08",
-    name: "Field Ops App",
-    category: "Apps",
-    url: "",
-    image: "",
-    blurb: "Offline-first field service app for small crews.",
-  },
-  {
-    id: "sample-09",
-    name: "Northwind Store",
-    category: "Websites",
-    url: "",
-    image: "",
-    blurb: "Headless storefront with sub-second page loads.",
-    tall: true,
-  },
-  {
-    id: "sample-10",
-    name: "Pulse Landing",
-    category: "UI/UX",
-    url: "",
-    image: "",
-    blurb: "SaaS landing page and onboarding flow.",
-  },
-  {
-    id: "sample-11",
-    name: "Clay Configurator",
-    category: "Motion/3D",
-    url: "",
-    image: "",
-    blurb: "Real-time 3D product configurator for the web.",
-  },
-  {
-    id: "sample-12",
-    name: "Ledger AI",
-    category: "Apps",
-    url: "",
-    image: "",
-    blurb: "AI bookkeeping assistant with human-in-the-loop review.",
-    tall: true,
-  },
+  { id: "kaya-ryokan", name: "Kaya", category: "Motion/3D", url: "https://kaya-ryokan.pages.dev/", ...media("kaya-ryokan"), blurb: "An immersive onsen ryokan in the Onodani valley.", tall: true },
+  { id: "verdant-card", name: "Verdant", category: "Websites", url: "https://verdant-card.vercel.app/", ...media("verdant-card"), blurb: "A wellbeing card in a living, cinematic world." },
+  { id: "otto", name: "otto", category: "Apps", url: "https://otto-dxo.pages.dev/", ...media("otto"), blurb: "A calmer, more brilliant way to work with AI." },
+  { id: "mirrin-housing", name: "NEST", category: "Motion/3D", url: "https://sadat-rakib.github.io/Mirrin-housing/", ...media("mirrin-housing"), blurb: "An architectural experience shaped around home.", tall: true },
+  { id: "otale-yachts", name: "ÉTALE", category: "Websites", url: "https://otale-yachts.pages.dev/", ...media("otale-yachts"), blurb: "A quiet digital voyage for an electric yacht." },
+  { id: "doh-donuts", name: "DOH!", category: "Websites", url: "https://doh-donuts.pages.dev/", ...media("doh-donuts"), blurb: "Donuts, color, and an irresistible sense of play.", tall: true },
+  { id: "forma-floors", name: "FORMA", category: "Motion/3D", url: "https://forma-floors.pages.dev/", ...media("forma-floors"), blurb: "A product world for floors, finished." },
+  { id: "elytra", name: "Elytra", category: "Motion/3D", url: "https://elytra-7gl.pages.dev/", ...media("elytra"), blurb: "Gilded armor for living networks." },
+  { id: "pocket-quest", name: "Pocket Quest", category: "Apps", url: "https://pocket-quest.pages.dev/", ...media("pocket-quest"), blurb: "A small game with a big adventure.", tall: true },
+  { id: "rondel-one", name: "Rondel One", category: "Motion/3D", url: "https://rondel-one.pages.dev/", ...media("rondel-one"), blurb: "A walnut turntable presented in motion." },
+  { id: "tandem-studio", name: "Tandem", category: "Websites", url: "https://tandem-studio-7uy.pages.dev/", ...media("tandem-studio"), blurb: "A product studio with an editorial point of view." },
+  { id: "mobel", name: "MØBEL", category: "Motion/3D", url: "https://mobel.pages.dev/", ...media("mobel"), blurb: "Objects for living, staged as an interactive collection.", tall: true },
+  { id: "wallow", name: "WALLOW", category: "Websites", url: "https://wallow-889.pages.dev/", ...media("wallow"), blurb: "A bright, expressive world for bath time." },
+  { id: "fold-line", name: "Fold Line", category: "Websites", url: "https://fold-line.pages.dev/?walk=everest", ...media("fold-line"), blurb: "Guided treks, folded into a pocket map." },
+  { id: "key-eight", name: "MSBR 2209", category: "UI/UX", url: "https://key-eight-theta.vercel.app/", ...media("key-eight"), blurb: "Every key, every detail, considered.", tall: true },
+  { id: "caldo", name: "CALDO", category: "UI/UX", url: "https://caldo-omega.vercel.app/", ...media("caldo"), blurb: "Coffee that never goes cold." },
+  { id: "kestrel", name: "Kestrel 65", category: "Motion/3D", url: "https://kestrel-nu-rosy.vercel.app/", ...media("kestrel"), blurb: "A mechanical keyboard, seen from every angle." },
+  { id: "opxy", name: "OP-XY", category: "UI/UX", url: "https://opxy.vercel.app/", ...media("opxy"), blurb: "A portable synthesizer made for exploration.", tall: true },
+  { id: "vyrn", name: "VYRN", category: "Websites", url: "https://vyrn-fashion-experience.mirsadatbinrakib01.workers.dev/", ...media("vyrn"), blurb: "Independent expression in a fashion experience." },
+  { id: "visite", name: "VISITE", category: "Websites", url: "https://visite.mirsadatbinrakib01.workers.dev/", ...media("visite"), blurb: "A journey into the nature of Notosan." },
+  { id: "mirrin-jackets", name: "MIRRIN Jackets", category: "Websites", url: "https://mirrin-jackets.netlify.app/", ...media("mirrin-jackets"), blurb: "A puffer, reengineered for the web.", tall: true },
 ];

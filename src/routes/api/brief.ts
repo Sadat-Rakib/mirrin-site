@@ -94,7 +94,7 @@ export const Route = createFileRoute("/api/brief")({
           const req: Request = (args[0] && args[0].request) || args[0];
           const ip =
             req.headers.get("cf-connecting-ip") ||
-            req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
+            req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
             "unknown";
           if (rateLimited(ip)) {
             return json({ ok: false, error: "Too many briefs sent — try again later" }, 429);

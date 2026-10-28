@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CATEGORIES, PROJECTS, type Category, type Project } from "@/data/projects";
 
@@ -53,8 +53,12 @@ const PAGE_CSS = `
 .wk-cover{position:absolute;inset:0;display:grid;place-items:center}
 .wk-cover b{font-family:'Anton',Impact,sans-serif;font-size:clamp(64px,9vw,120px);color:rgba(245,238,228,.16)}
 .wk-cat{position:absolute;left:14px;top:14px;z-index:2;background:rgba(7,13,42,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);color:#F5EEE4;border-radius:999px;padding:.45em .9em;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-.wk-play{position:absolute;right:14px;top:14px;z-index:2;background:#F8E852;color:#101A5C;border-radius:999px;padding:.45em .8em;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:0;transform:translateY(-4px);transition:opacity .3s,transform .3s}
-.wk-card:hover .wk-play{opacity:1;transform:none}
+.wk-play{position:absolute;left:50%;top:50%;z-index:3;background:#F8E852;color:#101A5C;border-radius:999px;padding:1.1em 1.5em;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;opacity:0;transform:translate(-50%,-40%) scale(.9);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);white-space:nowrap;box-shadow:0 12px 38px rgba(0,0,0,.25)}
+.wk-card:hover .wk-play,.wk-card:focus-within .wk-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.wk-media video{opacity:0;transition:opacity .4s ease}
+.wk-media video.playing{opacity:1}
+.wk-meta-cat{font-size:11px!important;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#F8E852!important;margin:5px 0 0!important}
+@media (hover:none){.wk-play{top:auto;left:auto;right:12px;bottom:12px;opacity:1;transform:none;padding:.7em 1em;font-size:10px}.wk-card:hover .wk-play{transform:none}}
 .wk-meta{display:flex;align-items:baseline;justify-content:space-between;gap:1em;padding:14px 4px 0}
 .wk-meta h3{margin:0;font-size:22px;letter-spacing:.01em}
 .wk-meta .go{color:#F8E852;font-weight:800;transition:transform .35s cubic-bezier(.34,1.56,.64,1);display:inline-block}
@@ -83,7 +87,7 @@ function Wordmark() {
 }
 
 // Deterministic gradient for entries without a screenshot yet.
-const COVERS = [
+const COVERS: [string, string][] = [
   ["#1747D6", "#0B1233"],
   ["#FC6A4B", "#3A0F2E"],
   ["#8A2B90", "#101A5C"],
@@ -94,7 +98,7 @@ const COVERS = [
 function coverFor(id: string): [string, string] {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return COVERS[h % COVERS.length];
+  return COVERS[h % COVERS.length] ?? COVERS[0]!;
 }
 
 function useReveal<T extends HTMLElement>() {
@@ -123,36 +127,33 @@ function useReveal<T extends HTMLElement>() {
 function ProjectMedia({ project }: { project: Project }) {
   const { image, video, name } = project;
   const [onScreen, setOnScreen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    if (!video || onScreen) return;
+    if (!video) return;
     const el = wrapRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setOnScreen(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
+      (entries) => setOnScreen(entries.some((e) => e.isIntersecting)),
+      { rootMargin: "120px", threshold: 0.05 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [video, onScreen]);
+  }, [video]);
 
-  const play = useCallback(() => {
-    videoRef.current?.play().catch(() => {});
-  }, []);
-  const stop = useCallback(() => {
+  useEffect(() => {
     const v = videoRef.current;
-    if (v) {
-      v.pause();
-      v.currentTime = 0;
-    }
-  }, []);
+    if (!v) return;
+    const sync = () => {
+      if (hovered && onScreen && document.visibilityState === "visible") v.play().catch(() => {});
+      else { v.pause(); if (v.readyState) v.currentTime = 0; }
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [hovered, onScreen]);
 
   const hasImage = Boolean(image);
   const [c1, c2] = coverFor(project.id);
@@ -162,11 +163,11 @@ function ProjectMedia({ project }: { project: Project }) {
       className="wk-media"
       ref={wrapRef}
       style={{ aspectRatio: project.tall ? "3 / 3.8" : "4 / 3" }}
-      onMouseEnter={video ? play : undefined}
-      onMouseLeave={video ? stop : undefined}
+      onMouseEnter={video ? () => setHovered(true) : undefined}
+      onMouseLeave={video ? () => setHovered(false) : undefined}
     >
       <span className="wk-cat">{project.category}</span>
-      {video && <span className="wk-play">Hover ▶</span>}
+      <span className="wk-play" aria-hidden="true">VIEW ↗</span>
       {hasImage ? (
         <img src={image} alt={`${name} — website preview`} loading="lazy" decoding="async" />
       ) : (
@@ -183,6 +184,7 @@ function ProjectMedia({ project }: { project: Project }) {
           loop
           playsInline
           preload="none"
+          className={hovered && onScreen ? "playing" : undefined}
           style={{ position: "absolute", inset: 0 }}
         />
       )}
@@ -200,6 +202,7 @@ function ProjectCard({ project }: { project: Project }) {
           <h3 className="wk-d" style={{ fontSize: 20 }}>
             {project.name}
           </h3>
+          <p className="wk-meta-cat">{project.category}</p>
           <p>{project.blurb}</p>
         </div>
         {project.url ? (
